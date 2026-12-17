@@ -18,7 +18,7 @@ export default function Layout() {
     return <View style={{ flex: 1, justifyContent: "center", backgroundColor: colors.paper }}><Busy /></View>;
   }
   return <SafeAreaProvider style={{ backgroundColor: colors.paper }}>
-    <Head><title>Nochebuena</title></Head>
+    <Head><title>GimmeChocolate</title></Head>
     <StatusBar style="dark" />
     <AppProvider>
       <AppShell><Slot /></AppShell>

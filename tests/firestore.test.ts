@@ -26,7 +26,7 @@ function firestore(context: RulesTestContext) {
 
 before(async () => {
   env = await initializeTestEnvironment({
-    projectId: "demo-nochebuena",
+    projectId: "demo-gimmechocolate",
     firestore: { rules: readFileSync("firestore.rules", "utf8") },
   });
   await env.clearFirestore();

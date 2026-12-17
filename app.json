@@ -1,19 +1,19 @@
 {
   "expo": {
-    "name": "Nochebuena",
-    "slug": "nochebuena",
-    "scheme": "nochebuena",
+    "name": "GimmeChocolate",
+    "slug": "gimmechocolate",
+    "scheme": "gimmechocolate",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "backgroundColor": "#F8F3E8",
     "icon": "./assets/icon.png",
     "ios": {
-      "bundleIdentifier": "pe.nochebuena.reunion",
+      "bundleIdentifier": "pe.gimmechocolate.reunion",
       "supportsTablet": true
     },
     "android": {
-      "package": "pe.nochebuena.reunion",
+      "package": "pe.gimmechocolate.reunion",
       "predictiveBackGestureEnabled": true
     },
     "web": {

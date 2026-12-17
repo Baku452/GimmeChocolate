@@ -28,7 +28,7 @@ let client: FirebaseClient | null = null;
 export function getFirebaseClient(): FirebaseClient {
   if (client) return client;
   const app = getApps().length ? getApp() : initializeApp(emulatorHost ? {
-    projectId: "demo-nochebuena",
+    projectId: "demo-gimmechocolate",
     apiKey: "demo-key",
     appId: "demo-app",
   } : config);

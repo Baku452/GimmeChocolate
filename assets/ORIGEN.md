@@ -1,4 +1,4 @@
-# Arte de Nochebuena
+# Arte de GimmeChocolate
 
 Los tres recursos se generaron con ImageGen integrado. La app carga el fondo, el atlas de avatares y el ícono desde el paquete local. El atlas se encuadra por cuadrante al dibujar los avatares y conserva el canal alfa.
 

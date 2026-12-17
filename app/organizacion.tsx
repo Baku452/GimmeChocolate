@@ -146,11 +146,11 @@ function GuestDialog({ guest, close }: { guest: Guest; close: () => void }) {
 
   async function shareInvitation() {
     if (app.mode === "demo") return;
-    const message = "¡Hola, " + guest.name + "! Te invité a la reunión de Navidad. Entra a Nochebuena con el correo "
+    const message = "¡Hola, " + guest.name + "! Te invité a la reunión de Navidad. Entra a GimmeChocolate con el correo "
       + guest.email + "." + (installUrl ? " Descarga la app aquí: " + installUrl : "");
     await change.run(async () => {
       if (Platform.OS === "web") {
-        if (navigator.share) await navigator.share({ title: "Invitación de Nochebuena", text: message });
+        if (navigator.share) await navigator.share({ title: "Invitación de GimmeChocolate", text: message });
         else if (navigator.clipboard) await navigator.clipboard.writeText(message);
         else await Linking.openURL("https://wa.me/?text=" + encodeURIComponent(message));
       } else {

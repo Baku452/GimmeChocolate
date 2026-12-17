@@ -1,10 +1,10 @@
-# Nochebuena
+# GimmeChocolate
 
 App para Android e iOS con una sala privada de Navidad. Los avatares en pixel art muestran el aporte de cada invitado. El organizador ve las cantidades de panetón y chocolate caliente y el presupuesto de compra en soles.
 
 ## Ejecutar la demo
 
-Para probar la demo directamente en un Android de 64 bits ARM, instala [Nochebuena-demo-android.apk](Nochebuena-demo-android.apk). Es un paquete local de prueba con datos de ejemplo.
+Para probar la demo directamente en un Android de 64 bits ARM, instala [GimmeChocolate-demo-android.apk](GimmeChocolate-demo-android.apk). Es un paquete local de prueba con datos de ejemplo.
 
 Usa Node 22.13 o posterior de la rama 22, o Node 24.3 o posterior de la rama 24. Si tienes nvm, `nvm use` carga la versión indicada en `.nvmrc`.
 
@@ -40,14 +40,14 @@ Los globos de aportes se comparten dentro de la sala. Cada invitado y el organiz
 
 ## Plan de compras
 
-En **Organización → Editar precios y receta**, ajusta el rendimiento del panetón, las cantidades de la receta, los formatos de compra y sus precios. Los valores iniciales son referencias de Tottus Perú consultadas el 6 de diciembre de 2026 y la receta inicial es editable. El panel suma las respuestas activas, calcula cuántos envases enteros hacen falta y multiplica por el precio por envase. El consumo previsto y los aportes de texto se registran por separado.
+En **Organización → Editar precios y receta**, ajusta el rendimiento del panetón, las cantidades de la receta, los formatos de compra y sus precios. Los valores iniciales son referencias de Tottus Perú consultadas el 6 de diciembre de 2026 y la receta inicial es editable. El panel suma las respuestas activas, calcula cuántos envases enteros hacen falta y multiplica por el precio por envase. En **Mi aporte**, los invitados eligen las cantidades de insumos que llevarán. El consumo previsto se registra por separado.
 
 ## Verificación y compilación
 
 ```sh
 npm run typecheck
 npm test
-npx firebase-tools emulators:exec --only firestore --project demo-nochebuena "npm run test:rules"
+npx firebase-tools emulators:exec --only firestore --project demo-gimmechocolate "npm run test:rules"
 npm run export:native
 ```
 

@@ -17,10 +17,10 @@ const routes = [
 function Brand({ onPress }: { onPress?: () => void }) {
   const content = <>
     <Image source={appIcon} accessibilityIgnoresInvertColors style={styles.logo} />
-    <Type tone="section" style={styles.wordmark}>Nochebuena</Type>
+    <Type tone="section" style={styles.wordmark}>GimmeChocolate</Type>
   </>;
   return onPress
-    ? <Pressable accessibilityRole="button" accessibilityLabel="Nochebuena, ir a la sala" onPress={onPress} style={styles.brand}>{content}</Pressable>
+    ? <Pressable accessibilityRole="button" accessibilityLabel="GimmeChocolate, ir a la sala" onPress={onPress} style={styles.brand}>{content}</Pressable>
     : <View style={styles.brand}>{content}</View>;
 }
 
@@ -145,7 +145,7 @@ function AccessScreen() {
       <View style={styles.accessCard}>
         <Brand />
         {app.gate === "loading" ? <Busy /> : <>
-          <Type accessibilityRole="header" tone="section">{titles[app.gate] ?? "Nochebuena"}</Type>
+          <Type accessibilityRole="header" tone="section">{titles[app.gate] ?? "GimmeChocolate"}</Type>
           {app.gate === "login" && <>
             <Type color={colors.muted}>Usa el correo que compartiste con el organizador.</Type>
             <Field label="Correo electrónico" autoCapitalize="none" autoComplete="email"

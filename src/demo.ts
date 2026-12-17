@@ -1,9 +1,10 @@
 import {
   DEFAULT_PLAN, emailKey, type Event, type Guest,
 } from "./domain";
+import { formatContribution } from "./contributions";
 
 export const DEMO_OWNER = "valeria@example.test";
-export const DEMO_KEY = "nochebuena.demo.v1";
+export const DEMO_KEY = "gimmechocolate.demo.v1";
 
 type DemoData = { event: Event; guests: Guest[]; actorId: string };
 
@@ -30,9 +31,9 @@ export function createDemo(): DemoData {
       plan: { ...DEFAULT_PLAN },
     },
     guests: [
-      demoGuest("Ana", "ana@example.test", 0, "Llevo panetón", 1, { slices: 3, cups: 2 }),
-      demoGuest("Luis", "luis@example.test", 1, "Llevo chocolate", 2, { slices: 2, cups: 3 }),
-      demoGuest("Carla", "carla@example.test", 2, "Llevo galletas", 3, { slices: 3, cups: 2 }),
+      demoGuest("Ana", "ana@example.test", 0, formatContribution({ panettone: 1 }), 1, { slices: 3, cups: 2 }),
+      demoGuest("Luis", "luis@example.test", 1, formatContribution({ chocolate: 2 }), 2, { slices: 2, cups: 3 }),
+      demoGuest("Carla", "carla@example.test", 2, formatContribution({ milkCarton: 1 }), 3, { slices: 3, cups: 2 }),
       demoGuest("Valeria", DEMO_OWNER, 3, "", 4, { slices: 4, cups: 3 }),
       demoGuest("Diego", "diego@example.test", 0, "", null, null),
     ],

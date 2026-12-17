@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "Nochebuena",
+    "slug": "nochebuena",
+    "scheme": "nochebuena",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8F3E8",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "bundleIdentifier": "pe.nochebuena.reunion",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "pe.nochebuena.reunion",
+      "predictiveBackGestureEnabled": true
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/icon.png"
+    },
+    "plugins": ["expo-router", "expo-font"]
+  }
+}

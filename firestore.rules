@@ -1,0 +1,152 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email is string;
+    }
+
+    function keyFor(email) {
+      return email.lower().replace('%', '%25').replace('/', '%2F');
+    }
+
+    function ownKey() {
+      return keyFor(request.auth.token.email);
+    }
+
+    function eventPath(eventId) {
+      return /databases/$(database)/documents/events/$(eventId);
+    }
+
+    function guestPath(eventId, key) {
+      return /databases/$(database)/documents/events/$(eventId)/guests/$(key);
+    }
+
+    function roomPath(eventId, avatarId) {
+      return /databases/$(database)/documents/events/$(eventId)/roomMembers/$(avatarId);
+    }
+
+    function organizer(eventId) {
+      return verified() && get(eventPath(eventId)).data.ownerUid == request.auth.uid;
+    }
+
+    function activeGuest(eventId) {
+      return verified() && get(guestPath(eventId, ownKey())).data.active == true;
+    }
+
+    function shortText(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    function portion(value) {
+      return value is int && value >= 0 && value <= 99;
+    }
+
+    function validConsumption(value) {
+      return value == null || (
+        value is map && value.keys().hasOnly(['slices','cups']) &&
+        portion(value.slices) && portion(value.cups)
+      );
+    }
+
+    function sprite(value) {
+      return value is int && value >= 0 && value < 4;
+    }
+
+    function validGuest(data) {
+      return data.keys().hasOnly([
+        'email','name','active','avatarId','sprite','joinedAt','contribution','consumption'
+      ]) && shortText(data.email, 254) && data.email.size() > 3
+        && shortText(data.name, 36) && data.name.size() > 0
+        && data.active is bool && data.avatarId is string && data.avatarId.matches('^[A-Za-z0-9]{20}$')
+        && sprite(data.sprite) && (data.joinedAt == null || data.joinedAt is timestamp)
+        && shortText(data.contribution, 120) && validConsumption(data.consumption);
+    }
+
+    function validAvatar(data) {
+      return data.keys().hasOnly(['name','sprite','joinedAt','contribution'])
+        && shortText(data.name, 36) && data.name.size() > 0
+        && sprite(data.sprite) && data.joinedAt is timestamp && shortText(data.contribution, 120);
+    }
+
+    function mirrored(avatar, guest) {
+      return validAvatar(avatar) && guest.active && guest.joinedAt != null
+        && avatar.joinedAt == guest.joinedAt && avatar.name == guest.name
+        && avatar.sprite == guest.sprite && avatar.contribution == guest.contribution;
+    }
+
+    function roomMatchesGuest(eventId, guest) {
+      let path = roomPath(eventId, guest.avatarId);
+      return (guest.active && guest.joinedAt != null && mirrored(getAfter(path).data, guest))
+        || ((!guest.active || guest.joinedAt == null) && !existsAfter(path));
+    }
+
+    function ownsAvatarAfter(eventId, avatarId) {
+      let guest = getAfter(guestPath(eventId, ownKey())).data;
+      return guest.avatarId == avatarId && mirrored(request.resource.data, guest);
+    }
+
+    function positive(value) {
+      return value is int && value > 0 && value <= 99999;
+    }
+
+    function cents(value) {
+      return value is int && value >= 0 && value <= 9999999;
+    }
+
+    function validPlan(plan) {
+      return plan == null || (
+        plan is map && plan.keys().hasOnly([
+          'slicesPerPanettone','cupMl','milkPerCupMl','chocolatePerCupG','milkPackMl','chocolatePackG',
+          'milkPriceCents','chocolatePriceCents','panettonePriceCents','priceSource','priceDate'
+        ]) && positive(plan.slicesPerPanettone) && positive(plan.cupMl)
+          && positive(plan.milkPerCupMl) && positive(plan.chocolatePerCupG)
+          && positive(plan.milkPackMl) && positive(plan.chocolatePackG)
+          && cents(plan.milkPriceCents) && cents(plan.chocolatePriceCents) && cents(plan.panettonePriceCents)
+          && shortText(plan.priceSource, 80)
+          && plan.priceDate is string && (plan.priceDate == '' || plan.priceDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+      );
+    }
+
+    function validEvent(data) {
+      return data.keys().hasOnly(['ownerUid','title','dateLabel','timeLabel','location','notes','plan'])
+        && data.ownerUid is string && shortText(data.title, 45) && data.title.size() > 0
+        && shortText(data.dateLabel, 60) && shortText(data.timeLabel, 40)
+        && shortText(data.location, 160) && shortText(data.notes, 260) && validPlan(data.plan);
+    }
+
+    match /events/{eventId} {
+      allow get: if organizer(eventId) || activeGuest(eventId);
+      allow update: if organizer(eventId)
+        && request.resource.data.ownerUid == resource.data.ownerUid && validEvent(request.resource.data);
+
+      match /guests/{key} {
+        allow get: if organizer(eventId) || (verified() && key == ownKey());
+        allow list: if organizer(eventId);
+        allow create: if organizer(eventId) && validGuest(request.resource.data)
+          && request.resource.data.email == request.resource.data.email.lower()
+          && key == keyFor(request.resource.data.email) && request.resource.data.active
+          && request.resource.data.joinedAt == null && request.resource.data.contribution == ''
+          && request.resource.data.consumption == null && roomMatchesGuest(eventId, request.resource.data);
+        allow update: if validGuest(request.resource.data) && (
+          (organizer(eventId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
+            && roomMatchesGuest(eventId, request.resource.data))
+          || (verified() && key == ownKey() && resource.data.active
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joinedAt','contribution','consumption'])
+            && (request.resource.data.joinedAt == resource.data.joinedAt
+              || (resource.data.joinedAt == null && request.resource.data.joinedAt == request.time))
+            && (request.resource.data.joinedAt != null || request.resource.data.contribution == '')
+            && roomMatchesGuest(eventId, request.resource.data))
+        );
+      }
+
+      match /roomMembers/{avatarId} {
+        allow read: if organizer(eventId) || activeGuest(eventId);
+        allow create, update: if validAvatar(request.resource.data) && (
+          organizer(eventId) || (activeGuest(eventId) && ownsAvatarAfter(eventId, avatarId))
+        );
+        allow delete: if organizer(eventId);
+      }
+    }
+  }
+}

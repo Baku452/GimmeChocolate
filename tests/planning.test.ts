@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { formatContribution, MAX_ITEM_QUANTITY, readContribution } from "../src/contributions";
 import { createDemo } from "../src/demo";
 import {
-  calculateShopping, DEFAULT_PLAN, emailKey, parsePrice, summarizeConsumption, toRoomMember,
+  calculateShopping, DEFAULT_PLAN, emailKey, MAX_CONTRIBUTION, parsePrice, summarizeConsumption, toRoomMember,
 } from "../src/domain";
+
+test("recupera las cantidades guardadas y conserva compatibilidad con los aportes anteriores", () => {
+  const quantities = { panettone: MAX_ITEM_QUANTITY, chocolate: MAX_ITEM_QUANTITY, milkCan: MAX_ITEM_QUANTITY, milkCarton: MAX_ITEM_QUANTITY };
+  const saved = formatContribution(quantities);
+  assert.ok(saved.length <= MAX_CONTRIBUTION);
+  assert.deepEqual(readContribution(saved), quantities);
+  assert.deepEqual(readContribution(formatContribution({ milkCan: 0 })), {});
+  assert.equal(readContribution("Llevo panetón"), null);
+});
 
 test("separa el cero explícito de una respuesta pendiente y excluye accesos retirados", () => {
   const base = createDemo().guests;

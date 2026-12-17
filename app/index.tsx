@@ -3,12 +3,13 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from "rea
 import {
   Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions,
 } from "react-native";
-import { MAX_CONTRIBUTION, errorMessage, type RoomMember } from "../src/domain";
+import { CONTRIBUTION_ITEMS, MAX_ITEM_QUANTITY, formatContribution, readContribution } from "../src/contributions";
+import { errorMessage, type RoomMember } from "../src/domain";
 import { PlanningSummary } from "../src/planning";
 import { AccentIcon, Page } from "../src/shell";
 import { useApp } from "../src/state";
 import {
-  Avatar, Badge, Busy, Button, colors, Dialog, Feedback, Field, fonts, PageTitle,
+  Avatar, Badge, Busy, Button, colors, Dialog, Feedback, fonts, IconButton, PageTitle,
   PixelIcon, roomArt, Type, ui, useSubmission, type Icon,
 } from "../src/ui";
 
@@ -176,19 +177,39 @@ function Shortcut({ icon, title, description, onPress, warm }: {
 function ContributionDialog({ initial, close }: { initial: string; close: () => void }) {
   const { actions, connectionIssue } = useApp();
   const form = useSubmission();
-  const [draft, setDraft] = useState(initial);
-  return <Dialog title="Mi aporte" subtitle="Lo verán los invitados en el globo de tu avatar." onClose={close}>
-    <Field label="¿Qué vas a llevar?" placeholder="Por ejemplo, llevo panetón" multiline
-      maxLength={MAX_CONTRIBUTION} value={draft} onChangeText={setDraft} />
-    <Type tone="small" color={colors.muted}>{draft.length} de {MAX_CONTRIBUTION} caracteres</Type>
+  const saved = readContribution(initial);
+  const [quantities, setQuantities] = useState(() => saved ?? {});
+  const draft = formatContribution(quantities);
+  const disabled = form.busy || connectionIssue;
+  return <Dialog title="Mi aporte" subtitle="Elige qué llevarás. Los invitados lo verán en el globo de tu avatar." onClose={close}>
+    {saved === null && <Type tone="small" color={colors.muted}>Aporte anterior: {initial}</Type>}
+    {CONTRIBUTION_ITEMS.map(({ id, label }) => {
+      const quantity = quantities[id] ?? 0;
+      const step = (delta: number) => setQuantities((current) => ({
+        ...current, [id]: Math.max(0, Math.min(MAX_ITEM_QUANTITY, (current[id] ?? 0) + delta)),
+      }));
+      return <View key={id} style={styles.contributionItem}>
+        <Type style={{ flex: 1 }}>{label}</Type>
+        <View style={styles.contributionStepper}>
+          <IconButton icon="minus" label={`Quitar una unidad de ${label}`} disabled={disabled || !quantity} onPress={() => step(-1)} />
+          <Type style={styles.contributionQuantity} accessibilityLiveRegion="polite"
+            accessibilityLabel={`${label}: ${quantity} unidades`}>{quantity}</Type>
+          <IconButton icon="plus" label={`Añadir una unidad de ${label}`} disabled={disabled || quantity >= MAX_ITEM_QUANTITY} onPress={() => step(1)} />
+        </View>
+      </View>;
+    })}
     {connectionIssue && <Badge warm>Esperando conexión</Badge>}
     <Feedback message={form.message} />
-    <Button title={form.busy ? "Guardando…" : "Guardar aporte"} icon="check" disabled={form.busy || connectionIssue}
-      onPress={() => void (async () => { if (await form.run(() => actions.saveContribution(draft.trim()))) close(); })()} />
+    <Button title={form.busy ? "Guardando…" : draft || !initial ? "Guardar aporte" : "Quitar aporte"}
+      icon="check" disabled={disabled || draft === initial}
+      onPress={() => void (async () => { if (await form.run(() => actions.saveContribution(draft))) close(); })()} />
   </Dialog>;
 }
 
 const styles = StyleSheet.create({
+  contributionItem: { flexDirection: "row", alignItems: "center", gap: 8 },
+  contributionStepper: { flexDirection: "row", alignItems: "center", gap: 4 },
+  contributionQuantity: { minWidth: 24, textAlign: "center", fontVariant: ["tabular-nums"] },
   layout: { gap: 17 },
   layoutWide: { flexDirection: "row", alignItems: "flex-start", gap: 22 },
   sidebar: { width: 302, gap: 13 },

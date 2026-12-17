@@ -132,7 +132,9 @@ service cloud.firestore {
           (organizer(eventId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active'])
             && roomMatchesGuest(eventId, request.resource.data))
           || (verified() && key == ownKey() && resource.data.active
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joinedAt','contribution','consumption'])
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joinedAt','sprite','contribution','consumption'])
+            && (request.resource.data.sprite == resource.data.sprite
+              || (resource.data.joinedAt == null && request.resource.data.joinedAt == request.time))
             && (request.resource.data.joinedAt == resource.data.joinedAt
               || (resource.data.joinedAt == null && request.resource.data.joinedAt == request.time))
             && (request.resource.data.joinedAt != null || request.resource.data.contribution == '')

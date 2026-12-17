@@ -55,11 +55,12 @@ export function AppShell({ children }: PropsWithChildren) {
   </View>;
 
   if (app.gate !== "ready" || !app.event) return <AccessScreen />;
+  const joiningGuest = app.guest?.joinedAt === null ? app.guest : null;
   return <SafeAreaView edges={["top", "left", "right"]} style={styles.root}>
     <View style={styles.header}>
       <View style={[styles.headerInner, compact && { paddingHorizontal: 16, height: 62 }]}>
         <Brand onPress={() => router.navigate("/")} />
-        {!compact && navigation(false)}
+        {!joiningGuest && !compact && navigation(false)}
         <View style={styles.profileArea}>
           {width >= 1040 && app.mode === "demo" && <Badge warm>Demo</Badge>}
           <Pressable accessibilityRole="button" accessibilityLabel={"Abrir perfil de " + profileName}
@@ -72,8 +73,10 @@ export function AppShell({ children }: PropsWithChildren) {
       </View>
     </View>
     {!!app.syncError && <View style={styles.banner}><Feedback message={app.syncError} /></View>}
-    <View style={styles.body}>{children}</View>
-    {compact && <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 8) }]}>{navigation(true)}</View>}
+    <View style={styles.body}>
+      {joiningGuest ? <CharacterPicker key={joiningGuest.id} /> : children}
+    </View>
+    {!joiningGuest && compact && <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 8) }]}>{navigation(true)}</View>}
     {profile && <ProfileDialog onClose={() => setProfile(false)} />}
   </SafeAreaView>;
 }
@@ -83,6 +86,39 @@ export function Page({ children }: PropsWithChildren) {
   return <FormScrollView style={styles.body} contentContainerStyle={styles.scroll}>
     <View style={[styles.page, compact && { paddingHorizontal: 16, paddingTop: 16 }]}>{children}</View>
   </FormScrollView>;
+}
+
+const characters = [
+  { label: "Femenino", sprite: 0 },
+  { label: "Masculino", sprite: 1 },
+];
+
+function CharacterPicker() {
+  const { actions } = useApp();
+  const form = useSubmission();
+  const [sprite, setSprite] = useState<number | null>(null);
+
+  return <Page>
+    <View style={ui.panel}>
+      <Type tone="section">Elige tu personaje</Type>
+      <View accessibilityRole="radiogroup" style={styles.characters}>
+        {characters.map((character) => {
+          const selected = sprite === character.sprite;
+          return <Pressable key={character.sprite} accessibilityRole="radio"
+            accessibilityState={{ checked: selected, disabled: form.busy }} disabled={form.busy}
+            onPress={() => setSprite(character.sprite)}
+            style={[styles.character, selected && styles.selectedCharacter]}>
+            <Avatar sprite={character.sprite} size={76} />
+            <Type>{character.label}</Type>
+          </Pressable>;
+        })}
+      </View>
+      {!!form.message && <Feedback message={form.message} />}
+      <Button title={form.busy ? "Entrando…" : "Entrar a la sala"} icon="arrow"
+        disabled={form.busy || sprite === null}
+        onPress={() => { if (sprite !== null) void form.run(() => actions.join(sprite)); }} />
+    </View>
+  </Page>;
 }
 
 function ProfileDialog({ onClose }: { onClose: () => void }) {
@@ -199,6 +235,9 @@ const styles = StyleSheet.create({
   tabSelected: { backgroundColor: colors.faintPine },
   profileArea: { flexDirection: "row", alignItems: "center", gap: 14 },
   profile: { flexDirection: "row", alignItems: "center", gap: 7, padding: 4, minHeight: 44 },
+  characters: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  character: { alignItems: "center", borderColor: colors.border, borderWidth: 2, borderRadius: 12, padding: 12 },
+  selectedCharacter: { backgroundColor: colors.biscuit, borderColor: colors.ink },
   profileAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.biscuit, alignItems: "center", justifyContent: "center" },
   body: { flex: 1 },
   banner: { paddingHorizontal: 15, marginTop: 6 },

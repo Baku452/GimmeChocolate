@@ -89,7 +89,9 @@ function roomData(guest: GuestDocument, joinedAt: Timestamp | ReturnType<typeof 
   return { name: guest.name, sprite: guest.sprite, contribution, joinedAt };
 }
 
-export function saveRoomEntry(db: Firestore, email: string, contribution?: string) {
+export function saveRoomEntry(db: Firestore, email: string, { contribution, sprite }: {
+  contribution?: string; sprite?: number;
+}) {
   return runTransaction(db, async (tx) => {
     const ref = guestDocument(db, email);
     const snapshot = await tx.get(ref);
@@ -98,8 +100,9 @@ export function saveRoomEntry(db: Firestore, email: string, contribution?: strin
     if (guest.joinedAt && contribution === undefined) return;
     const joinedAt = guest.joinedAt ?? serverTimestamp();
     const nextContribution = contribution ?? guest.contribution;
-    tx.update(ref, { joinedAt, contribution: nextContribution });
-    tx.set(doc(roomCollection(db), guest.avatarId), roomData(guest, joinedAt, nextContribution));
+    const nextSprite = guest.joinedAt === null ? sprite ?? guest.sprite : guest.sprite;
+    tx.update(ref, { joinedAt, sprite: nextSprite, contribution: nextContribution });
+    tx.set(doc(roomCollection(db), guest.avatarId), roomData({ ...guest, sprite: nextSprite }, joinedAt, nextContribution));
   });
 }
 

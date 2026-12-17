@@ -7,13 +7,15 @@ import {
 import {
   collection, doc, getDoc, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc, type Firestore,
 } from "firebase/firestore";
+import { formatContribution } from "../src/contributions";
 import { DEFAULT_PLAN } from "../src/domain";
 import { inviteGuest, saveGuestConsumption, saveRoomEntry, setGuestAccess } from "../src/firebase";
 
-const root = "events/navidad";
+const root = "eventos/navidad";
 const ownerEmail = "host@example.test";
 const anaEmail = "ana@example.test";
 const luisEmail = "luis@example.test";
+const sharedContribution = formatContribution({ milkCan: 1 }, "Luis");
 let env: RulesTestEnvironment;
 let owner: Firestore;
 let ana: Firestore;
@@ -64,6 +66,7 @@ test("la incorporación y los aportes aparecen en la suscripción de otro invita
   const avatar = doc(luis, root, "roomMembers", avatarId);
   await assertFails(updateDoc(privateRecord, { joinedAt: serverTimestamp() }));
   await assertSucceeds(saveRoomEntry(ana, anaEmail));
+  assert.equal((await getDoc(avatar)).data()?.contribution, "");
   await assertFails(updateDoc(privateRecord, { contribution: "Inventado" }));
 
   const liveContribution = new Promise<string>((resolve, reject) => {
@@ -73,8 +76,8 @@ test("la incorporación y los aportes aparecen en la suscripción de otro invita
       if (contribution) { clearTimeout(timeout); stop(); resolve(contribution); }
     }, (error) => { clearTimeout(timeout); reject(error); });
   });
-  await assertSucceeds(saveRoomEntry(ana, anaEmail, "Llevo panetón"));
-  assert.equal(await liveContribution, "Llevo panetón");
+  await assertSucceeds(saveRoomEntry(ana, anaEmail, sharedContribution));
+  assert.equal(await liveContribution, sharedContribution);
   await assertFails(updateDoc(avatar, { contribution: "Otra persona" }));
   await assertFails(updateDoc(doc(ana, root, "roomMembers", avatarId), { consumption: { slices: 4, cups: 1 } }));
 });
@@ -91,5 +94,5 @@ test("la estimación privada se actualiza y retirar acceso retira el avatar", as
   await assertFails(getDoc(doc(ana, root)));
   assert.equal((await getDoc(doc(luis, root, "roomMembers", avatarId))).exists(), false);
   await assertSucceeds(setGuestAccess(owner, anaEmail, true));
-  assert.equal((await getDoc(doc(luis, root, "roomMembers", avatarId))).data()?.contribution, "Llevo panetón");
+  assert.equal((await getDoc(doc(luis, root, "roomMembers", avatarId))).data()?.contribution, sharedContribution);
 });

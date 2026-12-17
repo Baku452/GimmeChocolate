@@ -15,15 +15,15 @@ service cloud.firestore {
     }
 
     function eventPath(eventId) {
-      return /databases/$(database)/documents/events/$(eventId);
+      return /databases/$(database)/documents/eventos/$(eventId);
     }
 
     function guestPath(eventId, key) {
-      return /databases/$(database)/documents/events/$(eventId)/guests/$(key);
+      return /databases/$(database)/documents/eventos/$(eventId)/guests/$(key);
     }
 
     function roomPath(eventId, avatarId) {
-      return /databases/$(database)/documents/events/$(eventId)/roomMembers/$(avatarId);
+      return /databases/$(database)/documents/eventos/$(eventId)/roomMembers/$(avatarId);
     }
 
     function organizer(eventId) {
@@ -115,7 +115,7 @@ service cloud.firestore {
         && shortText(data.location, 160) && shortText(data.notes, 260) && validPlan(data.plan);
     }
 
-    match /events/{eventId} {
+    match /eventos/{eventId} {
       allow get: if organizer(eventId) || activeGuest(eventId);
       allow update: if organizer(eventId)
         && request.resource.data.ownerUid == resource.data.ownerUid && validEvent(request.resource.data);

@@ -48,7 +48,25 @@ export function Type({ tone = "body", color = colors.ink, style, ...props }: Tex
   return <Text {...props} style={[typography[tone], { color }, style]} />;
 }
 
+const illustrations = {
+  home: require("../assets/items/home.png"),
+  list: require("../assets/items/list.png"),
+  cup: require("../assets/items/cup.png"),
+  gift: require("../assets/items/gift.png"),
+  panettone: require("../assets/items/panettone.png"),
+  chocolate: require("../assets/items/chocolate.png"),
+  milkCan: require("../assets/items/milkCan.png"),
+  milkCarton: require("../assets/items/milkCarton.png"),
+};
+
+export type Illustration = keyof typeof illustrations;
+
+export function ItemArt({ name, size = 40 }: { name: Illustration; size?: number }) {
+  return <Image accessible={false} source={illustrations[name]} fadeDuration={0} style={{ width: size, height: size }} />;
+}
+
 const glyphs = {
+  clock: ["..#####..",".#.....#.","#...#...#","#...#...#","#...##..#","#.....#.#","#.......#",".#.....#.","..#####.."],
   tree: ["....#....","...###...","..#####..","...###...","..#####..",".#######.","..#####..",".#######.","....#...."],
   star: ["....#....","....#....","..#.#.#..","...###...","#########","...###...","..#.#.#..","....#....","....#...."],
   home: ["....#....","...#.#...","..#...#..",".#.....#.","##.....##",".#..#..#.",".#.#.#.#.",".#.#.#.#.",".###.###."],
@@ -125,8 +143,8 @@ export function IconButton({ icon, label, onPress, disabled }: {
   icon: Icon; label: string; onPress: () => void; disabled?: boolean;
 }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled}
-    style={({ pressed }) => [ui.iconButton, (pressed || disabled) && { opacity: disabled ? 0.4 : 0.72 }]}>
-    <PixelIcon name={icon} />
+    style={({ pressed }) => [ui.iconButton, icon === "plus" && ui.buttonPrimary, (pressed || disabled) && { opacity: disabled ? 0.4 : 0.72 }]}>
+    <PixelIcon name={icon} color={icon === "plus" ? colors.white : colors.pine} />
   </Pressable>;
 }
 
@@ -189,13 +207,12 @@ export function Dialog({ title, subtitle, children, onClose }: {
   </Modal>;
 }
 
-export function PageTitle({ title, subtitle, compact, action }: {
-  title: string; subtitle?: string; compact?: boolean; action?: ReactNode;
+export function PageTitle({ title, compact, action }: {
+  title: string; compact?: boolean; action?: ReactNode;
 }) {
-  return <View style={[ui.pageTitle, compact && { alignItems: "flex-start", flexWrap: "wrap" }]}>
-    <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 150, gap: 6 }}>
-      <Type accessibilityRole="header" tone="title" style={compact && { fontSize: 40, lineHeight: 43 }}>{title}</Type>
-      {subtitle && <Type color={colors.muted}>{subtitle}</Type>}
+  return <View style={[ui.pageTitle, compact && { gap: 8 }]}>
+    <View style={{ flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 6 }}>
+      <Type accessibilityRole="header" tone="title" style={compact && { fontSize: 31, lineHeight: 35 }}>{title}</Type>
     </View>
     {action}
   </View>;
@@ -225,7 +242,7 @@ export function useSubmission() {
 }
 
 export const ui = StyleSheet.create({
-  pageTitle: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 16, marginBottom: 22 },
+  pageTitle: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 16 },
   panel: { backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1, borderRadius: 16, padding: 20, gap: 13 },
   divider: { height: 1, backgroundColor: colors.border },
   button: {
@@ -237,14 +254,14 @@ export const ui = StyleSheet.create({
   buttonQuiet: { backgroundColor: "transparent", borderColor: "transparent" },
   buttonDanger: { borderColor: "#D8B8A8", backgroundColor: colors.rose },
   iconButton: {
-    alignItems: "center", justifyContent: "center", width: 42, height: 42, borderRadius: 9,
+    alignItems: "center", justifyContent: "center", width: 44, height: 44, borderRadius: 12,
     borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card,
   },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5, alignSelf: "flex-start",
     flexDirection: "row", gap: 6, alignItems: "center", backgroundColor: colors.faintPine },
   dot: { width: 6, height: 6, borderRadius: 3 },
   input: {
-    minHeight: 48, backgroundColor: "#FFFEF8", borderColor: colors.border, borderRadius: 9, borderWidth: 1,
+    minHeight: 48, minWidth: 0, backgroundColor: "#FFFEF8", borderColor: colors.border, borderRadius: 9, borderWidth: 1,
     fontFamily: fonts.regular, fontSize: 16, paddingVertical: 11, paddingHorizontal: 12, color: colors.ink,
   },
   multiline: { minHeight: 94, textAlignVertical: "top" },
@@ -262,5 +279,5 @@ export const ui = StyleSheet.create({
     flexDirection: "row", paddingVertical: 17, paddingHorizontal: 20, gap: 12,
     borderBottomWidth: 1, borderColor: colors.border, alignItems: "flex-start",
   },
-  dialogBody: { padding: 20, gap: 15 },
+  dialogBody: { padding: 16, gap: 14 },
 });

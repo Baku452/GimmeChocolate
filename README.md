@@ -40,7 +40,7 @@ Los globos de aportes se comparten dentro de la sala. Cada invitado y el organiz
 
 ## Plan de compras
 
-En **Organización → Editar precios y receta**, ajusta el rendimiento del panetón, las cantidades de la receta, los formatos de compra y sus precios. Los valores iniciales son referencias de Tottus Perú consultadas el 6 de diciembre de 2026 y la receta inicial es editable. El panel suma las respuestas activas, calcula cuántos envases enteros hacen falta y multiplica por el precio por envase. En **Mi aporte**, los invitados eligen las cantidades de insumos que llevarán. El consumo previsto se registra por separado.
+En **Organización → Editar precios y receta**, ajusta el rendimiento del panetón, las cantidades de la receta, los formatos de compra y sus precios. La receta inicial usa 100 ml de leche evaporada y 15 g de chocolate para taza por cada taza de 200 ml. Los precios de referencia provienen de Tottus Perú y Super día. El panel suma las respuestas activas, calcula cuántos envases enteros hacen falta y multiplica por el precio por envase. En **Mi aporte**, los invitados eligen las cantidades de insumos que llevarán. El panel compara las barras ofrecidas con las necesarias para la reunión. El presupuesto representa el costo total de los productos.
 
 ## Verificación y compilación
 

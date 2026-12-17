@@ -45,7 +45,7 @@ export function getFirebaseClient(): FirebaseClient {
 type GuestDocument = Omit<Guest, "id" | "joinedAt"> & { joinedAt: Timestamp | null };
 
 export function eventDocument(db: Firestore) {
-  return doc(db, "events", eventId);
+  return doc(db, "eventos", eventId);
 }
 
 export function guestsCollection(db: Firestore) {

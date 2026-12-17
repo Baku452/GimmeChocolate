@@ -2,11 +2,11 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, TextInput, View, useWindowDimensions } from "react-native";
 import { MAX_CONSUMPTION, type Consumption } from "../src/domain";
-import { AccentIcon, Page } from "../src/shell";
+import { Page } from "../src/shell";
 import { useApp } from "../src/state";
 import {
-  Badge, Button, colors, Feedback, fonts, IconButton, PageTitle,
-  PixelIcon, Type, ui, useSubmission, type Icon,
+  Badge, Button, colors, Feedback, fonts, IconButton, ItemArt, PageTitle,
+  PixelIcon, Type, ui, useSubmission, type Illustration,
 } from "../src/ui";
 
 export default function ConsumptionScreen() {
@@ -14,12 +14,11 @@ export default function ConsumptionScreen() {
   const router = useRouter();
   const compact = useWindowDimensions().width < 720;
   return <Page>
-    <PageTitle title="Mi consumo" compact={compact}
-      subtitle="Indica cuánto esperas consumir en la reunión." />
+    <PageTitle title="Mi consumo" compact={compact} />
     {app.guest ? <ConsumptionForm key={app.guest.id} initial={app.guest.consumption} /> :
       <View style={ui.panel}>
         <Type tone="card">Agrega tu correo como invitado para registrar un consumo.</Type>
-        <Button title="Volver a la sala" variant="secondary" onPress={() => router.navigate("/")} />
+        <Button title="Sala" icon="home" variant="secondary" onPress={() => router.navigate("/")} />
       </View>}
   </Page>;
 }
@@ -34,39 +33,39 @@ function ConsumptionForm({ initial }: { initial: Consumption | null }) {
   const valid = [slices, cups].every((value) => /^\d{1,2}$/.test(value) && Number(value) <= MAX_CONSUMPTION);
   return <View style={styles.content}>
     <View style={[styles.grid, compact && { flexDirection: "column" }]}>
-      <Counter icon="bread" warm title="Panetón" subtitle="Pedazos que esperas comer" word="pedazos"
+      <Counter icon="panettone" title="Panetón" word="pedazos"
         value={slices} setValue={setSlices} />
-      <Counter icon="cup" title="Chocolate caliente" subtitle="Tazas que esperas tomar" word="tazas"
+      <Counter icon="cup" title="Chocolate caliente" word="tazas"
         value={cups} setValue={setCups} />
     </View>
     <View style={styles.privacy}>
       <PixelIcon name="lock" size={15} />
-      <Type tone="small" color={colors.muted} style={{ flex: 1 }}>Solo tú y el organizador pueden ver tus cantidades.</Type>
+      <Type tone="small" color={colors.muted} style={{ flex: 1 }}>Solo tú y el organizador</Type>
     </View>
-    {!initial && !form.success && <Badge warm>Sin respuesta guardada</Badge>}
+    {!initial && !form.success && <Badge warm>Por confirmar</Badge>}
     {connectionIssue && <Badge warm>Esperando conexión</Badge>}
     <Feedback message={form.message} success={form.success} />
     <View style={styles.actions}>
-      <Button title={form.busy ? "Guardando…" : "Guardar mi consumo"} icon="check"
+      <Button title={form.busy ? "Guardando…" : "Guardar"} style={{ flex: 1 }} icon="check"
         onPress={() => void form.run(() => actions.saveConsumption({
           slices: Number(slices), cups: Number(cups),
-        }), "Tu consumo se guardó.")} disabled={!valid || form.busy || connectionIssue} />
-      <Button title="Volver a la sala" variant="secondary" onPress={() => router.navigate("/")} />
+        }), "Consumo guardado.")} disabled={!valid || form.busy || connectionIssue} />
+      <Button title="Sala" icon="home" variant="secondary" onPress={() => router.navigate("/")} />
     </View>
   </View>;
 }
 
-function Counter({ title, subtitle, icon, word, warm, value, setValue }: {
-  title: string; subtitle: string; icon: Icon; word: string; warm?: boolean; value: string; setValue: (value: string) => void;
+function Counter({ title, icon, word, value, setValue }: {
+  title: string; icon: Illustration; word: string; value: string; setValue: (value: string) => void;
 }) {
   const number = Number(value || 0);
   const step = (delta: number) => setValue(String(Math.max(0, Math.min(MAX_CONSUMPTION, number + delta))));
-  return <View style={[ui.panel, styles.counter]}>
+  return <View style={[ui.panel, styles.counter, { backgroundColor: icon === "cup" ? "#E5EEDC" : "#FFEBD3" }]}>
     <View style={styles.counterHeading}>
-      <AccentIcon icon={icon} warm={warm} />
+      <ItemArt name={icon} size={66} />
       <View style={{ flex: 1 }}>
-        <Type tone="section">{title}</Type>
-        <Type tone="small" color={colors.muted}>{subtitle}</Type>
+        <Type tone="section" style={{ fontSize: 24, lineHeight: 27 }}>{title}</Type>
+        <Type tone="small" color={colors.muted}>{word === "pedazos" ? "Pedazos" : "Tazas"}</Type>
       </View>
     </View>
     <View style={styles.stepper}>
@@ -82,11 +81,11 @@ function Counter({ title, subtitle, icon, word, warm, value, setValue }: {
 const styles = StyleSheet.create({
   content: { maxWidth: 790, width: "100%", gap: 15 },
   grid: { flexDirection: "row", gap: 13 },
-  counter: { flex: 1, gap: 19 },
+  counter: { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 13, padding: 16 },
   counterHeading: { flexDirection: "row", alignItems: "center", gap: 12 },
   stepper: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 14,
-    padding: 11, borderRadius: 11, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.paper },
-  value: { color: colors.ink, textAlign: "center", fontFamily: fonts.pixel, fontSize: 40, lineHeight: 45, flex: 1, padding: 3 },
+    padding: 7, borderRadius: 14, backgroundColor: colors.card },
+  value: { color: colors.ink, textAlign: "center", fontFamily: fonts.pixel, fontSize: 40, lineHeight: 45, width: 76, minWidth: 0, padding: 3 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 8, marginVertical: 2 },
   actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 9 },
 });

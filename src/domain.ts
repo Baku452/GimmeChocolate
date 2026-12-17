@@ -47,7 +47,7 @@ export const MAX_CONSUMPTION = 99;
 export const MAX_CONTRIBUTION = 120;
 
 export const REFERENCE_PRICES = {
-  milk: "https://www.tottus.com.pe/tottus-pe/articulo/144942887/leche-uht-entera-gloria-caja-946-ml/144942888",
+  milk: "https://www.superdia.pe/products/leche-gloria-evaporada-entera-lata-390ml",
   chocolate: "https://www.tottus.com.pe/tottus-pe/articulo/117116432/chocolate-para-taza-soldelcusco-90-g",
   panettone: "https://www.tottus.com.pe/tottus-pe/lista/CATG56141/Navidad-Supermercado",
 };
@@ -55,15 +55,15 @@ export const REFERENCE_PRICES = {
 export const DEFAULT_PLAN: Plan = {
   slicesPerPanettone: 8,
   cupMl: 200,
-  milkPerCupMl: 200,
+  milkPerCupMl: 100,
   chocolatePerCupG: 15,
-  milkPackMl: 946,
+  milkPackMl: 390,
   chocolatePackG: 90,
-  milkPriceCents: 590,
+  milkPriceCents: 400,
   chocolatePriceCents: 630,
   panettonePriceCents: 1190,
-  priceSource: "Tottus Perú",
-  priceDate: "2026-12-06",
+  priceSource: "Tottus y Super día",
+  priceDate: "",
 };
 
 export function normalizeEmail(email: string) {

@@ -1,10 +1,10 @@
 import { usePathname, useRouter } from "expo-router";
 import { useState, type PropsWithChildren } from "react";
-import { Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from "react-native";
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "./state";
 import {
-  appIcon, Avatar, Badge, Busy, Button, colors, Dialog, Feedback, Field,
+  appIcon, Avatar, Badge, Busy, Button, colors, Dialog, Feedback, Field, FormScrollView,
   fonts, ItemArt, PixelIcon, Type, ui, useSubmission,
 } from "./ui";
 
@@ -80,9 +80,9 @@ export function AppShell({ children }: PropsWithChildren) {
 
 export function Page({ children }: PropsWithChildren) {
   const compact = useWindowDimensions().width < 720;
-  return <ScrollView keyboardShouldPersistTaps="handled" style={styles.body} contentContainerStyle={styles.scroll}>
+  return <FormScrollView style={styles.body} contentContainerStyle={styles.scroll}>
     <View style={[styles.page, compact && { paddingHorizontal: 16, paddingTop: 16 }]}>{children}</View>
-  </ScrollView>;
+  </FormScrollView>;
 }
 
 function ProfileDialog({ onClose }: { onClose: () => void }) {
@@ -142,7 +142,7 @@ function AccessScreen() {
     config: "Configuración de Firebase",
   };
   return <SafeAreaView style={[styles.root, { justifyContent: "center" }]}>
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.accessScroll}>
+    <FormScrollView contentContainerStyle={styles.accessScroll}>
       <View style={styles.accessCard}>
         <Brand />
         {app.gate === "loading" ? <Busy /> : <>
@@ -182,7 +182,7 @@ function AccessScreen() {
           <Feedback message={form.message || app.syncError} success={form.success && Boolean(form.message)} />
         </>}
       </View>
-    </ScrollView>
+    </FormScrollView>
   </SafeAreaView>;
 }
 

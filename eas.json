@@ -5,6 +5,9 @@
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
+    "production": {
+      "android": { "buildType": "app-bundle" }
+    },
     "ios-simulator": {
       "ios": { "simulator": true }
     }

@@ -1,7 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import {
-  ActivityIndicator, Image, KeyboardAvoidingView, Modal, Platform, Pressable,
-  ScrollView, StyleSheet, Text, TextInput, View, type PressableProps,
+  ActivityIndicator, Image, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable,
+  ScrollView, StyleSheet, Text, TextInput, View, type PressableProps, type ScrollViewProps,
   type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -184,26 +184,103 @@ export function Busy({ label = "Cargando la reunión…" }: { label?: string }) 
   </View>;
 }
 
-export function Dialog({ title, subtitle, children, onClose }: {
-  title: string; subtitle?: string; children: ReactNode; onClose: () => void;
+export function KeyboardViewport({ children }: { children: ReactNode }) {
+  const [bounds, setBounds] = useState<ViewStyle>();
+  useEffect(() => {
+    if (Platform.OS === "android") {
+      // Some Android windows already resize for the IME. Cap the available
+      // height at the keyboard's top so we never subtract its height twice.
+      const update = () => {
+        const top = Keyboard.metrics()?.screenY;
+        setBounds(top && top > 0 ? { maxHeight: top } : undefined);
+      };
+      update();
+      const show = Keyboard.addListener("keyboardDidShow", update);
+      const hide = Keyboard.addListener("keyboardDidHide", update);
+      return () => { show.remove(); hide.remove(); };
+    }
+    if (Platform.OS !== "web") return;
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    // Mobile browsers can pan the visible area while the layout viewport stays full height.
+    const update = () => setBounds({
+      position: "absolute", left: 0, right: 0, top: viewport.offsetTop, height: viewport.height,
+    });
+    update();
+    viewport.addEventListener("resize", update);
+    viewport.addEventListener("scroll", update);
+    return () => {
+      viewport.removeEventListener("resize", update);
+      viewport.removeEventListener("scroll", update);
+    };
+  }, []);
+  return <KeyboardAvoidingView enabled={Platform.OS === "ios"} behavior="padding"
+    pointerEvents="box-none" style={[ui.viewport, bounds]}>
+    {children}
+  </KeyboardAvoidingView>;
+}
+
+export function FormScrollView(props: Pick<ScrollViewProps, "children" | "style" | "contentContainerStyle">) {
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  function revealInput() {
+    const view = scroll.current?.getNativeScrollRef();
+    const content = scroll.current?.getInnerViewRef();
+    if (!view || !content) return;
+    let input;
+    if (Platform.OS === "web") {
+      const field = document.activeElement;
+      if (!field?.matches("input, textarea") || !(content instanceof HTMLElement) || !content.contains(field)) return;
+      input = field.getBoundingClientRect();
+    } else {
+      const field = TextInput.State.currentlyFocusedInput();
+      if (!field || !content.contains(field)) return;
+      input = field.getBoundingClientRect();
+    }
+    const area = view.getBoundingClientRect();
+    const margin = Math.min(12, Math.max(0, (area.height - input.height) / 2));
+    if (input.bottom > area.bottom - margin || input.top < area.top + margin) {
+      const body = content.getBoundingClientRect();
+      const center = input.top - body.top - (area.height - input.height) / 2;
+      const y = Math.max(0, Math.min(center, body.height - area.height));
+      scroll.current?.scrollTo({ y, animated: false });
+    }
+  }
+  return <ScrollView {...props} ref={scroll} keyboardShouldPersistTaps="handled" onLayout={revealInput} />;
+}
+
+export function Dialog({ title, subtitle, children, footer, error, onClose }: {
+  title: string; subtitle?: string; children: ReactNode; footer?: ReactNode; error?: string; onClose: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  useEffect(() => {
+    if (error) Keyboard.dismiss();
+  }, [error]);
   return <Modal transparent animationType="fade" visible onRequestClose={onClose}>
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={ui.modalHost}>
+    <View style={ui.modalHost}>
       <Pressable accessible={false} onPress={onClose} style={StyleSheet.absoluteFill} />
-      <View accessibilityViewIsModal style={[ui.dialog, { marginTop: Math.max(insets.top, 12), marginBottom: Math.max(insets.bottom, 12) }]}>
-        <View style={ui.dialogHeader}>
-          <View style={{ flex: 1, gap: 5 }}>
-            <Type accessibilityRole="header" tone="section">{title}</Type>
-            {subtitle && <Type tone="small" color={colors.muted}>{subtitle}</Type>}
+      <KeyboardViewport>
+        <View pointerEvents="box-none" style={[ui.dialogArea, {
+          paddingTop: Math.max(insets.top, 8), paddingBottom: Math.max(insets.bottom, 8),
+        }]}>
+          <View accessibilityViewIsModal style={ui.dialog}>
+            <View style={ui.dialogHeader}>
+              <View style={{ flex: 1, gap: 5 }}>
+                <Type accessibilityRole="header" tone="section">{title}</Type>
+                {subtitle && <Type tone="small" color={colors.muted}>{subtitle}</Type>}
+              </View>
+              <IconButton icon="close" label="Cerrar" onPress={onClose} />
+            </View>
+            <FormScrollView style={ui.dialogScroll} contentContainerStyle={ui.dialogBody}>
+              {children}
+            </FormScrollView>
+            {footer && <View style={ui.dialogFooter}>
+              {error && <Feedback message={error} />}
+              {footer}
+            </View>}
           </View>
-          <IconButton icon="close" label="Cerrar" onPress={onClose} />
         </View>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={ui.dialogBody}>
-          {children}
-        </ScrollView>
-      </View>
-    </KeyboardAvoidingView>
+      </KeyboardViewport>
+    </View>
   </Modal>;
 }
 
@@ -267,17 +344,18 @@ export const ui = StyleSheet.create({
   multiline: { minHeight: 94, textAlignVertical: "top" },
   feedback: { borderRadius: 8, backgroundColor: colors.rose, paddingHorizontal: 12, paddingVertical: 9 },
   busy: { padding: 24, alignItems: "center", justifyContent: "center", gap: 10 },
-  modalHost: {
-    flex: 1, backgroundColor: "rgba(32,26,23,0.59)", paddingHorizontal: 16,
-    alignItems: "center", justifyContent: "center",
-  },
+  modalHost: { flex: 1, backgroundColor: "rgba(32,26,23,0.59)" },
+  viewport: { flex: 1 },
+  dialogArea: { flex: 1, minHeight: 0, paddingHorizontal: 16, alignItems: "center", justifyContent: "center" },
   dialog: {
     backgroundColor: colors.card, borderColor: colors.border, borderWidth: 1,
-    borderRadius: 16, width: "100%", maxWidth: 540, maxHeight: "88%", overflow: "hidden",
+    borderRadius: 16, width: "100%", maxWidth: 540, flexShrink: 1, minHeight: 0, overflow: "hidden",
   },
   dialogHeader: {
-    flexDirection: "row", paddingVertical: 17, paddingHorizontal: 20, gap: 12,
-    borderBottomWidth: 1, borderColor: colors.border, alignItems: "flex-start",
+    flexDirection: "row", paddingVertical: 10, paddingHorizontal: 16, gap: 12,
+    borderBottomWidth: 1, borderColor: colors.border, alignItems: "center",
   },
+  dialogScroll: { flexGrow: 0, flexShrink: 1, minHeight: 0 },
   dialogBody: { padding: 16, gap: 14 },
+  dialogFooter: { paddingHorizontal: 16, paddingBottom: 14, paddingTop: 4, gap: 8 },
 });

@@ -10,7 +10,7 @@ import { View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppShell } from "../src/shell";
 import { AppProvider } from "../src/state";
-import { Busy, colors } from "../src/ui";
+import { Busy, colors, KeyboardViewport } from "../src/ui";
 
 export default function Layout() {
   const [loaded, error] = useFonts({ DMSans_400Regular, DMSans_500Medium, DMSans_700Bold, PixelifySans_700Bold });
@@ -21,7 +21,9 @@ export default function Layout() {
     <Head><title>GimmeChocolate</title></Head>
     <StatusBar style="dark" />
     <AppProvider>
-      <AppShell><Slot /></AppShell>
+      <KeyboardViewport>
+        <AppShell><Slot /></AppShell>
+      </KeyboardViewport>
     </AppProvider>
   </SafeAreaProvider>;
 }

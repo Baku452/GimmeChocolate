@@ -21,6 +21,20 @@
       "output": "static",
       "favicon": "./assets/icon.png"
     },
-    "plugins": ["expo-router", "expo-font"]
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "531522a5-018a-4bf2-9f3f-83c69ebd895c"
+      }
+    },
+    "owner": "aiacos452"
   }
 }

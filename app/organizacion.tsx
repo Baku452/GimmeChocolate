@@ -146,15 +146,13 @@ function InviteDialog({ close }: { close: () => void }) {
   const form = useSubmission();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  return <Dialog title="Invitar" subtitle={app.mode === "demo" ?
-    "Cambia de invitado en Mi perfil." : "El correo da acceso a la sala."} onClose={close}>
+  const inviteButton = <Button title={form.busy ? "Guardando…" : "Agregar invitación"} icon="plus"
+    disabled={form.busy || !name.trim() || !email.trim() || app.connectionIssue}
+    onPress={() => void (async () => { if (await form.run(() => app.actions.invite(name, email))) close(); })()} />;
+  return <Dialog title="Invitar" onClose={close} error={form.message} footer={inviteButton}>
     <Field label="Nombre visible" placeholder="Por ejemplo, Lucía" value={name} onChangeText={setName} maxLength={36} />
     <Field label="Correo electrónico" placeholder="nombre@correo.com" value={email} onChangeText={setEmail}
       autoCapitalize="none" keyboardType="email-address" autoComplete="email" maxLength={254} />
-    <Feedback message={form.message} />
-    <Button title={form.busy ? "Guardando…" : "Agregar invitación"} icon="plus"
-      disabled={form.busy || !name.trim() || !email.trim() || app.connectionIssue}
-      onPress={() => void (async () => { if (await form.run(() => app.actions.invite(name, email))) close(); })()} />
   </Dialog>;
 }
 
@@ -216,15 +214,14 @@ function EventDialog({ initial, close }: { initial: EventDetails; close: () => v
     ["title", "Nombre de la sala", 45], ["dateLabel", "Fecha", 60], ["timeLabel", "Hora", 40],
     ["location", "Lugar", 160], ["notes", "Indicaciones", 260],
   ] as const;
-  return <Dialog title="Reunión" onClose={close}>
+  const saveButton = <Button title={form.busy ? "Guardando…" : "Guardar reunión"} icon="check"
+    disabled={form.busy || !draft.title.trim() || app.connectionIssue}
+    onPress={() => void (async () => {
+      if (await form.run(() => app.actions.saveEvent({ ...draft, title: draft.title.trim() }))) close();
+    })()} />;
+  return <Dialog title="Reunión" onClose={close} error={form.message} footer={saveButton}>
     {fields.map(([key, label, limit]) => <Field key={key} label={label} maxLength={limit}
       value={draft[key]} multiline={key === "notes"} onChangeText={(value) => setDraft({ ...draft, [key]: value })} />)}
-    <Feedback message={form.message} />
-    <Button title={form.busy ? "Guardando…" : "Guardar reunión"} icon="check"
-      disabled={form.busy || !draft.title.trim() || app.connectionIssue}
-      onPress={() => void (async () => {
-        if (await form.run(() => app.actions.saveEvent({ ...draft, title: draft.title.trim() }))) close();
-      })()} />
   </Dialog>;
 }
 
@@ -285,7 +282,9 @@ function PlanDialog({ initial, close }: { initial: Plan | null; close: () => voi
     if (await form.run(() => app.actions.savePlan(plan))) close();
   }
 
-  return <Dialog title="Receta y precios" onClose={close}>
+  const saveButton = <Button title={form.busy ? "Guardando…" : "Guardar cálculo"} icon="check"
+    onPress={() => void submit()} disabled={form.busy || app.connectionIssue} />;
+  return <Dialog title="Receta y precios" onClose={close} error={form.message} footer={saveButton}>
     {recipeGroups.map(({ icon, title, fields }) => <View key={icon} style={{ gap: 6 }}>
       <View style={styles.recipeTitle}>
         <ItemArt name={icon} size={34} />
@@ -317,9 +316,6 @@ function PlanDialog({ initial, close }: { initial: Plan | null; close: () => voi
             onPress={() => void form.run(() => Linking.openURL(link))} />)}
       </View>
     </View>
-    <Feedback message={form.message} />
-    <Button title={form.busy ? "Guardando…" : "Guardar cálculo"} icon="check"
-      onPress={() => void submit()} disabled={form.busy || app.connectionIssue} />
   </Dialog>;
 }
 

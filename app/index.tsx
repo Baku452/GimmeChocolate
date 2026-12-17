@@ -222,7 +222,10 @@ function ContributionDialog({ initial, close }: { initial: string; close: () => 
   const barGrams = event?.plan?.chocolatePackG ?? DEFAULT_PLAN.chocolatePackG;
   const tooLong = draft.length > MAX_CONTRIBUTION;
   const disabled = form.busy || connectionIssue;
-  return <Dialog title="Mi aporte" subtitle="Visible en la sala" onClose={close}>
+  const saveButton = <Button title={form.busy ? "Guardando…" : draft || !initial ? "Guardar aporte" : "Quitar aporte"}
+    icon="check" disabled={disabled || needsName || tooLong || draft === displayContribution(initial)}
+    onPress={() => void (async () => { if (await form.run(() => actions.saveContribution(draft))) close(); })()} />;
+  return <Dialog title="Mi aporte" subtitle="Visible en la sala" onClose={close} error={form.message} footer={saveButton}>
     {saved === null && <Type tone="small" color={colors.muted}>Aporte anterior: {initial}</Type>}
     <View style={styles.itemGrid}>
       {CONTRIBUTION_ITEMS.map(({ id, label }) => {
@@ -275,10 +278,6 @@ function ContributionDialog({ initial, close }: { initial: string; close: () => 
     </View>
     {connectionIssue && <Badge warm>Esperando conexión</Badge>}
     <Feedback message={tooLong ? "El aporte es demasiado largo. Acorta el nombre o reduce la lista de productos." : ""} />
-    <Feedback message={form.message} />
-    <Button title={form.busy ? "Guardando…" : draft || !initial ? "Guardar aporte" : "Quitar aporte"}
-      icon="check" disabled={disabled || needsName || tooLong || draft === displayContribution(initial)}
-      onPress={() => void (async () => { if (await form.run(() => actions.saveContribution(draft))) close(); })()} />
   </Dialog>;
 }
 

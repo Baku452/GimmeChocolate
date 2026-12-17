@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
+import { useRef, useState, type ComponentRef } from "react";
 import {
   Image, Pressable, ScrollView, StyleSheet, View, useWindowDimensions,
 } from "react-native";
@@ -7,7 +7,7 @@ import {
   CONTRIBUTION_ITEMS, MAX_ITEM_QUANTITY, NO_CONTRIBUTION, countChocolateBars,
   displayContribution, formatContribution, readContribution,
 } from "../src/contributions";
-import { DEFAULT_PLAN, errorMessage, MAX_CONTRIBUTION, type RoomMember } from "../src/domain";
+import { DEFAULT_PLAN, MAX_CONTRIBUTION, type RoomMember } from "../src/domain";
 import { PlanningSummary } from "../src/planning";
 import { Page } from "../src/shell";
 import { useApp } from "../src/state";
@@ -24,20 +24,6 @@ export default function RoomScreen() {
   const sideBySide = width >= 985;
   const [dialog, setDialog] = useState<"contribution" | "details" | null>(null);
   const [selected, setSelected] = useState<RoomMember | null>(null);
-  const [joinError, setJoinError] = useState("");
-  const { join } = app.actions;
-  const needsJoin = app.guest?.joinedAt === null;
-  const guestId = app.guest?.id;
-
-  const joinRoom = useCallback(async () => {
-    setJoinError("");
-    try { await join(); } catch (error) { setJoinError(errorMessage(error)); }
-  }, [join]);
-
-  useEffect(() => {
-    if (guestId && needsJoin) void joinRoom();
-  }, [guestId, needsJoin, joinRoom]);
-
   if (!app.event) return null;
   const date = [app.event.dateLabel, app.event.timeLabel].filter(Boolean).join(" · ");
   const own = app.guest;
@@ -66,10 +52,6 @@ export default function RoomScreen() {
       <View style={[{ minWidth: 0, gap: 15 }, sideBySide && { flex: 1 }]}>
         <RoomScene members={app.room} self={own?.avatarId} compact={compact}
           pending={!app.roomReady} offline={app.connectionIssue} onSelect={openMember} />
-        {!!joinError && <View style={{ gap: 7 }}>
-          <Feedback message={joinError} />
-          <Button title="Reintentar entrar a la sala" icon="arrow" variant="secondary" onPress={() => void joinRoom()} />
-        </View>}
         {own && <View style={styles.shortcuts}>
           <Shortcut icon="gift" title="Mi aporte" compact={compact}
             description={displayContribution(own.contribution) || "Elegir aporte"}

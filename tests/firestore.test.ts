@@ -60,12 +60,48 @@ test("una cuenta verificada con invitación puede leer la sala sin acceder a fic
   await assertFails(getDoc(doc(unverified, root)));
 });
 
+for (const { label, sprite, email } of [
+  { label: "Femenino", sprite: 0, email: "eva@example.test" },
+  { label: "Masculino", sprite: 1, email: "mateo@example.test" },
+]) {
+  test(`el personaje ${label} se guarda al confirmar la entrada`, async () => {
+    await inviteGuest(owner, label, email);
+    const guest = firestore(env.authenticatedContext(email, { email, email_verified: true }));
+    const record = doc(guest, root, "guests", email);
+    const beforeJoin = (await getDoc(record)).data();
+    assert.ok(beforeJoin);
+    const avatar = doc(luis, root, "roomMembers", beforeJoin.avatarId);
+
+    assert.equal(beforeJoin.joinedAt, null);
+    assert.notEqual(beforeJoin.sprite, sprite);
+    assert.equal((await getDoc(avatar)).exists(), false);
+
+    await assertSucceeds(saveRoomEntry(guest, email, { sprite }));
+
+    const joinedGuest = (await getDoc(record)).data();
+    assert.ok(joinedGuest?.joinedAt);
+    assert.equal(joinedGuest.sprite, sprite);
+    assert.equal((await getDoc(avatar)).data()?.sprite, sprite);
+
+    await assertSucceeds(saveRoomEntry(guest, email, { contribution: sharedContribution }));
+    assert.equal((await getDoc(avatar)).data()?.sprite, sprite);
+  });
+}
+
 test("la incorporación y los aportes aparecen en la suscripción de otro invitado", async () => {
   const privateRecord = doc(ana, root, "guests", anaEmail);
   const avatarId = (await getDoc(privateRecord)).data()?.avatarId;
   const avatar = doc(luis, root, "roomMembers", avatarId);
   await assertFails(updateDoc(privateRecord, { joinedAt: serverTimestamp() }));
-  await assertSucceeds(saveRoomEntry(ana, anaEmail));
+  const initialSprite = (await getDoc(privateRecord)).data()?.sprite;
+  const sprite = initialSprite === 0 ? 1 : 0;
+  await assertFails(updateDoc(privateRecord, { sprite }));
+  await assertFails(saveRoomEntry(ana, anaEmail, { sprite: 4 }));
+  await assertSucceeds(saveRoomEntry(ana, anaEmail, { sprite }));
+  assert.equal((await getDoc(privateRecord)).data()?.sprite, sprite);
+  assert.equal((await getDoc(avatar)).data()?.sprite, sprite);
+  await assertSucceeds(saveRoomEntry(ana, anaEmail, { sprite: initialSprite }));
+  assert.equal((await getDoc(avatar)).data()?.sprite, sprite);
   assert.equal((await getDoc(avatar)).data()?.contribution, "");
   await assertFails(updateDoc(privateRecord, { contribution: "Inventado" }));
 
@@ -76,8 +112,9 @@ test("la incorporación y los aportes aparecen en la suscripción de otro invita
       if (contribution) { clearTimeout(timeout); stop(); resolve(contribution); }
     }, (error) => { clearTimeout(timeout); reject(error); });
   });
-  await assertSucceeds(saveRoomEntry(ana, anaEmail, sharedContribution));
+  await assertSucceeds(saveRoomEntry(ana, anaEmail, { contribution: sharedContribution }));
   assert.equal(await liveContribution, sharedContribution);
+  assert.equal((await getDoc(avatar)).data()?.sprite, sprite);
   await assertFails(updateDoc(avatar, { contribution: "Otra persona" }));
   await assertFails(updateDoc(doc(ana, root, "roomMembers", avatarId), { consumption: { slices: 4, cups: 1 } }));
 });

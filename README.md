@@ -24,7 +24,7 @@ Una vez en la sala, toca tu avatar en la esquina superior derecha y elige **Camb
 1. Crea un proyecto en Firebase en el plan **Spark**, habilita Authentication con correo y contraseña y una base **Cloud Firestore Standard**. Agrega una app de tipo web al proyecto para obtener los identificadores del SDK JavaScript usado por Expo.
 2. Copia [.env.example](.env.example) a `.env.local` y completa las cuatro variables `EXPO_PUBLIC_FIREBASE_*`. El ID predeterminado de la reunión es `navidad`. Puedes definir `EXPO_PUBLIC_INSTALL_URL` para incluir un enlace de descarga en los mensajes que comparte el organizador.
 3. Publica las reglas con `npx firebase-tools deploy --only firestore:rules --project TU_PROJECT_ID` después de iniciar sesión en Firebase CLI. Las reglas bloquean lecturas y escrituras fuera de los permisos de cada invitación.
-4. Reinicia Expo, crea la cuenta del organizador y verifica su correo. En la consola de Firebase copia el UID de esa cuenta desde Authentication. En Firestore crea el documento `events/navidad` con estos campos.
+4. Reinicia Expo, crea la cuenta del organizador y verifica su correo. En la consola de Firebase copia el UID de esa cuenta desde Authentication. En Firestore crea el documento `eventos/navidad` con estos campos.
 
    | Campo | Tipo | Valor de ejemplo |
    | --- | --- | --- |

@@ -13,7 +13,7 @@ import {
 import { AppState as DeviceState } from "react-native";
 import { createDemo, DEMO_KEY, DEMO_OWNER, type DemoData } from "./demo";
 import {
-  emailKey, errorMessage, normalizeEmail, spriteFor, toRoomMember, validateInvitation,
+  changeGuestAvatar, emailKey, errorMessage, normalizeEmail, spriteFor, toRoomMember, validateInvitation,
   type Consumption, type Event, type EventDetails, type Guest, type Plan, type RoomMember,
 } from "./domain";
 import {
@@ -33,6 +33,7 @@ type Authentication = {
 
 type Actions = {
   join(sprite: number): Promise<void>;
+  changeAvatar(sprite: number): Promise<void>;
   saveContribution(contribution: string): Promise<void>;
   saveConsumption(consumption: Consumption): Promise<void>;
   saveEvent(details: EventDetails): Promise<void>;
@@ -118,6 +119,7 @@ function DemoProvider({ children }: PropsWithChildren) {
     return {
       join: (sprite) => changeGuest((candidate) => candidate.joinedAt === null
         ? { ...candidate, sprite, joinedAt: Date.now() } : candidate),
+      changeAvatar: (sprite) => changeGuest((candidate) => changeGuestAvatar(candidate, sprite)),
       saveContribution: (contribution) => changeGuest((candidate) => ({
         ...candidate, joinedAt: candidate.joinedAt ?? Date.now(), contribution,
       })),
@@ -308,6 +310,7 @@ function CloudProvider({ children }: PropsWithChildren) {
     }
     return {
       join: async (sprite) => { await saveRoomEntry(db(), email, { sprite }); },
+      changeAvatar: (sprite) => saveRoomEntry(db(), email, { newSprite: sprite }),
       saveContribution: async (text) => { await saveRoomEntry(db(), email, { contribution: text }); },
       saveConsumption: async (consumption) => { await saveGuestConsumption(db(), email, consumption); },
       saveEvent: async (details) => { await saveEventDetails(db(), details); },

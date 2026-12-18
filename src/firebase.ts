@@ -5,7 +5,7 @@ import {
   serverTimestamp, Timestamp, updateDoc, type DocumentData, type Firestore,
 } from "firebase/firestore";
 import {
-  emailKey, spriteFor, validateInvitation, type Consumption, type Event,
+  changeGuestAvatar, emailKey, spriteFor, validateInvitation, type Consumption, type Event,
   type EventDetails, type Guest, type Plan, type RoomMember,
 } from "./domain";
 import { initializeAppAuth } from "./firebase-auth";
@@ -89,20 +89,27 @@ function roomData(guest: GuestDocument, joinedAt: Timestamp | ReturnType<typeof 
   return { name: guest.name, sprite: guest.sprite, contribution, joinedAt };
 }
 
-export function saveRoomEntry(db: Firestore, email: string, { contribution, sprite }: {
-  contribution?: string; sprite?: number;
-}) {
+type RoomEdit = { sprite: number } | { contribution: string } | { newSprite: number };
+
+export function saveRoomEntry(db: Firestore, email: string, edit: RoomEdit) {
   return runTransaction(db, async (tx) => {
     const ref = guestDocument(db, email);
     const snapshot = await tx.get(ref);
     const guest = snapshot.data() as GuestDocument | undefined;
     if (!guest?.active) throw new Error("Esta invitación ya no está activa.");
-    if (guest.joinedAt && contribution === undefined) return;
+    const avatar = doc(roomCollection(db), guest.avatarId);
+    if ("newSprite" in edit) {
+      const { sprite } = changeGuestAvatar(readGuest(snapshot.id, guest), edit.newSprite);
+      tx.update(ref, { sprite });
+      tx.update(avatar, { sprite });
+      return;
+    }
+    if (guest.joinedAt && "sprite" in edit) return;
     const joinedAt = guest.joinedAt ?? serverTimestamp();
-    const nextContribution = contribution ?? guest.contribution;
-    const nextSprite = guest.joinedAt === null ? sprite ?? guest.sprite : guest.sprite;
+    const nextContribution = "contribution" in edit ? edit.contribution : guest.contribution;
+    const nextSprite = "sprite" in edit ? edit.sprite : guest.sprite;
     tx.update(ref, { joinedAt, sprite: nextSprite, contribution: nextContribution });
-    tx.set(doc(roomCollection(db), guest.avatarId), roomData({ ...guest, sprite: nextSprite }, joinedAt, nextContribution));
+    tx.set(avatar, roomData({ ...guest, sprite: nextSprite }, joinedAt, nextContribution));
   });
 }
 

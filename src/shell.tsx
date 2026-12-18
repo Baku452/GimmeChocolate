@@ -93,6 +93,23 @@ const characters = [
   { label: "Masculino", sprite: 1 },
 ];
 
+function CharacterOptions({ sprite, onSelect, disabled }: {
+  sprite: number | null; onSelect: (sprite: number) => void; disabled: boolean;
+}) {
+  return <View accessibilityRole="radiogroup" style={styles.characters}>
+    {characters.map((character) => {
+      const selected = sprite === character.sprite;
+      return <Pressable key={character.sprite} accessibilityRole="radio"
+        accessibilityState={{ checked: selected, disabled }} disabled={disabled}
+        onPress={() => onSelect(character.sprite)}
+        style={[styles.character, selected && styles.selectedCharacter]}>
+        <Avatar sprite={character.sprite} size={76} />
+        <Type>{character.label}</Type>
+      </Pressable>;
+    })}
+  </View>;
+}
+
 function CharacterPicker() {
   const { actions } = useApp();
   const form = useSubmission();
@@ -101,18 +118,7 @@ function CharacterPicker() {
   return <Page>
     <View style={ui.panel}>
       <Type tone="section">Elige tu personaje</Type>
-      <View accessibilityRole="radiogroup" style={styles.characters}>
-        {characters.map((character) => {
-          const selected = sprite === character.sprite;
-          return <Pressable key={character.sprite} accessibilityRole="radio"
-            accessibilityState={{ checked: selected, disabled: form.busy }} disabled={form.busy}
-            onPress={() => setSprite(character.sprite)}
-            style={[styles.character, selected && styles.selectedCharacter]}>
-            <Avatar sprite={character.sprite} size={76} />
-            <Type>{character.label}</Type>
-          </Pressable>;
-        })}
-      </View>
+      <CharacterOptions sprite={sprite} onSelect={setSprite} disabled={form.busy} />
       {!!form.message && <Feedback message={form.message} />}
       <Button title={form.busy ? "Entrando…" : "Entrar a la sala"} icon="arrow"
         disabled={form.busy || sprite === null}
@@ -125,6 +131,8 @@ function ProfileDialog({ onClose }: { onClose: () => void }) {
   const app = useApp();
   const router = useRouter();
   const form = useSubmission();
+  const [draft, setDraft] = useState<number | null>(null);
+  const member = app.guest?.joinedAt != null ? app.guest : null;
 
   async function select(id: string) {
     if (!app.switchDemoActor) return;
@@ -134,8 +142,22 @@ function ProfileDialog({ onClose }: { onClose: () => void }) {
     }
   }
 
+  if (member && draft !== null) {
+    return <Dialog title="Cambiar avatar" onClose={onClose}
+      error={app.connectionIssue ? "Revisa tu conexión para guardar." : form.message}
+      footer={<Button title={form.busy ? "Guardando…" : "Guardar"} icon="check"
+        disabled={form.busy || app.connectionIssue || draft === member.sprite}
+        onPress={async () => {
+          if (await form.run(() => app.actions.changeAvatar(draft))) onClose();
+        }} />}>
+      <CharacterOptions sprite={draft} onSelect={setDraft} disabled={form.busy} />
+    </Dialog>;
+  }
+
   return <Dialog title="Mi perfil" onClose={onClose} subtitle={app.mode === "demo" ?
     "Demo · Elige un invitado" : app.email}>
+    {member && <Button title="Cambiar avatar" icon="edit" disabled={form.busy}
+      onPress={() => { form.setMessage(""); setDraft(member.sprite); }} />}
     {app.mode === "demo" ? app.demoActors.map((actor) =>
       <Pressable key={actor.id} accessibilityRole="button" accessibilityLabel={"Entrar como " + actor.name}
         onPress={() => void select(actor.id)} disabled={form.busy} style={({ pressed }) =>
@@ -235,8 +257,8 @@ const styles = StyleSheet.create({
   tabSelected: { backgroundColor: colors.faintPine },
   profileArea: { flexDirection: "row", alignItems: "center", gap: 14 },
   profile: { flexDirection: "row", alignItems: "center", gap: 7, padding: 4, minHeight: 44 },
-  characters: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
-  character: { alignItems: "center", borderColor: colors.border, borderWidth: 2, borderRadius: 12, padding: 12 },
+  characters: { flexDirection: "row", flexWrap: "wrap", gap: 12, width: "100%", maxWidth: 400, alignSelf: "center" },
+  character: { flexGrow: 1, flexBasis: 110, alignItems: "center", borderColor: colors.border, borderWidth: 2, borderRadius: 12, padding: 12 },
   selectedCharacter: { backgroundColor: colors.biscuit, borderColor: colors.ink },
   profileAvatar: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.biscuit, alignItems: "center", justifyContent: "center" },
   body: { flex: 1 },

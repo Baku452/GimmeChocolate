@@ -17,6 +17,8 @@ Abre el QR con Expo Go compatible con SDK 58 o usa un dispositivo de desarrollo.
 
 Para simular un invitado, abre **Mi perfil** y elige a Diego. Su avatar aparece al entrar. Prueba editar el aporte o registrar el consumo, y vuelve a Valeria para revisar el panel de organización. También puedes agregar un invitado de prueba desde **Invitar**.
 
+Una vez en la sala, toca tu avatar en la esquina superior derecha y elige **Cambiar avatar**. Selecciona **Femenino** o **Masculino** y pulsa **Guardar**. Se conservan tu lugar en la sala, tu aporte y tu consumo.
+
 ## Activar la sala compartida
 
 1. Crea un proyecto en Firebase en el plan **Spark**, habilita Authentication con correo y contraseña y una base **Cloud Firestore Standard**. Agrega una app de tipo web al proyecto para obtener los identificadores del SDK JavaScript usado por Expo.

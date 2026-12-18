@@ -90,6 +90,12 @@ export function spriteFor(email: string) {
   return hash % 4;
 }
 
+export function changeGuestAvatar(guest: Guest, sprite: number): Guest {
+  if (!guest.active || guest.joinedAt === null) throw new Error("Primero entra a la sala.");
+  if (sprite !== 0 && sprite !== 1) throw new Error("Elige un avatar disponible.");
+  return { ...guest, sprite };
+}
+
 export function toRoomMember(guest: Guest): RoomMember | null {
   if (!guest.active || guest.joinedAt === null) return null;
   return {

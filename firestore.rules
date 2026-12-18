@@ -134,7 +134,7 @@ service cloud.firestore {
           || (verified() && key == ownKey() && resource.data.active
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['joinedAt','sprite','contribution','consumption'])
             && (request.resource.data.sprite == resource.data.sprite
-              || (resource.data.joinedAt == null && request.resource.data.joinedAt == request.time))
+              || (request.resource.data.joinedAt != null && request.resource.data.sprite in [0, 1]))
             && (request.resource.data.joinedAt == resource.data.joinedAt
               || (resource.data.joinedAt == null && request.resource.data.joinedAt == request.time))
             && (request.resource.data.joinedAt != null || request.resource.data.contribution == '')

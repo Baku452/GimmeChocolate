@@ -35,6 +35,12 @@
         "projectId": "531522a5-018a-4bf2-9f3f-83c69ebd895c"
       }
     },
-    "owner": "aiacos452"
+    "owner": "aiacos452",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/531522a5-018a-4bf2-9f3f-83c69ebd895c"
+    }
   }
 }

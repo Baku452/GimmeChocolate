@@ -3,8 +3,22 @@ import test from "node:test";
 import { countChocolateBars, displayContribution, formatContribution, MAX_ITEM_QUANTITY, readContribution } from "../src/contributions";
 import { createDemo } from "../src/demo";
 import {
-  calculateShopping, DEFAULT_PLAN, emailKey, MAX_CONTRIBUTION, parsePrice, summarizeConsumption, toRoomMember,
+  calculateShopping, changeGuestAvatar, DEFAULT_PLAN, emailKey, MAX_CONTRIBUTION, parsePrice, summarizeConsumption, toRoomMember,
 } from "../src/domain";
+
+test("cambiar el avatar en la demo conserva la ficha y el lugar en la sala", () => {
+  const { guests } = createDemo();
+  const guest = guests.find((candidate) => candidate.sprite === 2)!;
+  const original = toRoomMember(guest);
+  for (const sprite of [0, 1]) {
+    const updated = changeGuestAvatar(guest, sprite);
+    assert.deepEqual(updated, { ...guest, sprite });
+    assert.deepEqual(toRoomMember(updated), { ...original, sprite });
+  }
+  assert.throws(() => changeGuestAvatar(guest, 3));
+  assert.throws(() => changeGuestAvatar({ ...guest, active: false }, 1));
+  assert.throws(() => changeGuestAvatar({ ...guest, joinedAt: null }, 1));
+});
 
 test("recupera las cantidades guardadas y conserva compatibilidad con los aportes anteriores", () => {
   const quantities = { panettone: MAX_ITEM_QUANTITY, chocolate: MAX_ITEM_QUANTITY, milkCan: MAX_ITEM_QUANTITY, milkCarton: MAX_ITEM_QUANTITY };

@@ -5,7 +5,7 @@ import {
   assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestContext, type RulesTestEnvironment,
 } from "@firebase/rules-unit-testing";
 import {
-  collection, doc, getDoc, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc, type Firestore,
+  collection, doc, getDoc, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch, type Firestore,
 } from "firebase/firestore";
 import { formatContribution } from "../src/contributions";
 import { DEFAULT_PLAN } from "../src/domain";
@@ -87,6 +87,35 @@ for (const { label, sprite, email } of [
     assert.equal((await getDoc(avatar)).data()?.sprite, sprite);
   });
 }
+
+test("solo el invitado puede cambiar su avatar y debe mantener la sala sincronizada", async () => {
+  const email = "rosa@example.test";
+  await inviteGuest(owner, "Rosa", email);
+  const guest = firestore(env.authenticatedContext("rosa", { email, email_verified: true }));
+  const record = doc(guest, root, "guests", email);
+  await assert.rejects(saveRoomEntry(guest, email, { newSprite: 1 }), /entra a la sala/);
+  await saveRoomEntry(guest, email, { sprite: 0 });
+  await saveRoomEntry(guest, email, { contribution: sharedContribution });
+  await saveGuestConsumption(guest, email, { slices: 2, cups: 1 });
+  const before = (await getDoc(record)).data()!;
+  const avatar = doc(guest, root, "roomMembers", before.avatarId);
+  const visible = doc(luis, root, "roomMembers", before.avatarId);
+  const beforePublic = (await getDoc(visible)).data()!;
+
+  await assertFails(updateDoc(record, { sprite: 1 }));
+  await assertFails(updateDoc(avatar, { sprite: 1 }));
+  await assertFails(updateDoc(visible, { sprite: 1 }));
+  await assertFails(writeBatch(guest).update(record, { sprite: 2 }).update(avatar, { sprite: 2 }).commit());
+  await assertFails(writeBatch(guest).update(record, { sprite: 1, joinedAt: serverTimestamp() })
+    .update(avatar, { sprite: 1, joinedAt: serverTimestamp() }).commit());
+
+  await assertSucceeds(saveRoomEntry(guest, email, { newSprite: 1 }));
+  await saveRoomEntry(guest, email, { sprite: 0 });
+  assert.deepEqual((await getDoc(record)).data(), { ...before, sprite: 1 });
+  assert.deepEqual((await getDoc(visible)).data(), { ...beforePublic, sprite: 1 });
+  await assertSucceeds(saveRoomEntry(guest, email, { newSprite: 0 }));
+  assert.deepEqual((await getDoc(visible)).data(), beforePublic);
+});
 
 test("la incorporación y los aportes aparecen en la suscripción de otro invitado", async () => {
   const privateRecord = doc(ana, root, "guests", anaEmail);

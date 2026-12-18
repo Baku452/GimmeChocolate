@@ -11,5 +11,13 @@
     "ios-simulator": {
       "ios": { "simulator": true }
     }
+  },
+  "submit": {
+    "production": {
+      "android": {
+        "serviceAccountKeyPath": "./play-service-account.json",
+        "track": "internal"
+      }
+    }
   }
 }

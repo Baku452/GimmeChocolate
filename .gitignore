@@ -11,3 +11,5 @@ ios/
 *.apk
 *.aab
 *.ipa
+play-service-account.json
+gimmechocolate-*.json
